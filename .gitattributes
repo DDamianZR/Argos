@@ -1,0 +1,18 @@
+# Normalizar line endings para todos los archivos de texto
+* text=auto eol=lf
+
+# Archivos Python siempre LF
+*.py text eol=lf
+
+# Archivos de documentación siempre LF
+*.md text eol=lf
+*.txt text eol=lf
+
+# Archivos de configuración siempre LF
+.env* text eol=lf
+*.gitignore text eol=lf
+
+# Archivos binarios sin conversión
+*.png binary
+*.jpg binary
+*.pdf binary

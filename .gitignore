@@ -1,0 +1,26 @@
+# Entornos virtuales
+venv/
+env/
+.env
+.venv/
+env.bak/
+venv.bak/
+
+# Archivos de caché y compilados
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Distribución / Empaquetado
+dist/
+build/
+*.egg-info/
+
+# Logs
+*.log
