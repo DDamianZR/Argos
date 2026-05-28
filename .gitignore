@@ -11,9 +11,10 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# IDEs
+# IDEs y herramientas locales
 .idea/
 .vscode/
+.claude/
 *.swp
 *.swo
 
