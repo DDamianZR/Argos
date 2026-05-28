@@ -1,3 +1,13 @@
+# Las dependencias canónicas están en pyproject.toml.
+# Para instalar todo (incluyendo herramientas de desarrollo y búsqueda avanzada):
+#
+#   pip install -e ".[dev,search]"
+#
+# Para un setup mínimo de producción:
+#
+#   pip install -e .
+#
+# Si prefieres instalar las dependencias principales directamente (sin pip install -e):
 langgraph>=0.0.60
 langchain-core>=0.2.0
 langchain-community>=0.2.0
