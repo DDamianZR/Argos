@@ -1,0 +1,15 @@
+venv/
+.git/
+.github/
+__pycache__/
+*.pyc
+*.pyo
+.env
+tests/
+docs/
+*.md
+!README.md
+.pre-commit-config.yaml
+.pytest_cache/
+.coverage
+coverage.xml
