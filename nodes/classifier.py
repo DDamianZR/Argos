@@ -1,17 +1,21 @@
 import logging
-from pydantic import BaseModel
 from typing import Literal
+
 from langchain_ollama import ChatOllama
+from pydantic import BaseModel
+
 from config import OLLAMA_BASE_URL, OLLAMA_MODEL
-from state import AgentState
 from models.prompts import CLASSIFIER_PROMPT
+from state import AgentState
 
 logger = logging.getLogger(__name__)
+
 
 class ClassificationResult(BaseModel):
     mode: Literal["investigacion", "debate"]
     main_question: str
     thesis: str = ""
+
 
 async def classify_mode(state: AgentState) -> dict:
     """
@@ -19,23 +23,16 @@ async def classify_mode(state: AgentState) -> dict:
     """
     logger.info("Iniciando nodo: classify_mode")
     try:
-        llm = ChatOllama(
-            model=OLLAMA_MODEL,
-            temperature=0,
-            base_url=OLLAMA_BASE_URL
-        )
+        llm = ChatOllama(model=OLLAMA_MODEL, temperature=0, base_url=OLLAMA_BASE_URL)
         structured_llm = llm.with_structured_output(ClassificationResult)
-        
-        response = await structured_llm.ainvoke([
-            ("system", CLASSIFIER_PROMPT),
-            ("user", state.user_message)
-        ])
-        
+
+        response = await structured_llm.ainvoke([("system", CLASSIFIER_PROMPT), ("user", state.user_message)])
+
         logger.info(f"Modo detectado: {response.mode}")
         return {
             "mode": response.mode,
             "main_question": response.main_question,
-            "thesis": response.thesis if response.mode == "debate" else ""
+            "thesis": response.thesis if response.mode == "debate" else "",
         }
     except Exception as e:
         logger.error(f"Error en classifier (Ollama no disponible?): {e}")

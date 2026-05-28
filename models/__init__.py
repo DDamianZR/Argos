@@ -1,17 +1,5 @@
-from .schemas import (
-    Source,
-    Finding,
-    FormattedSource,
-    ResearchReport,
-    DebateReport,
-    Decomposition
-)
-from .prompts import (
-    CLASSIFIER_PROMPT,
-    DECOMPOSER_PROMPT,
-    WRITER_INVESTIGACION_PROMPT,
-    WRITER_DEBATE_PROMPT
-)
+from .prompts import CLASSIFIER_PROMPT, DECOMPOSER_PROMPT, WRITER_DEBATE_PROMPT, WRITER_INVESTIGACION_PROMPT
+from .schemas import DebateReport, Decomposition, Finding, FormattedSource, ResearchReport, Source
 
 __all__ = [
     "Source",
@@ -23,5 +11,5 @@ __all__ = [
     "CLASSIFIER_PROMPT",
     "DECOMPOSER_PROMPT",
     "WRITER_INVESTIGACION_PROMPT",
-    "WRITER_DEBATE_PROMPT"
+    "WRITER_DEBATE_PROMPT",
 ]

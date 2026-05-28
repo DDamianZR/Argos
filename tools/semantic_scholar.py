@@ -1,11 +1,13 @@
-import httpx
 import logging
-from typing import List, Dict
+
+import httpx
+
 from config import SEARCH_TIMEOUT
 
 logger = logging.getLogger(__name__)
 
-async def search_semantic_scholar(query: str, limit: int = 5) -> List[Dict]:
+
+async def search_semantic_scholar(query: str, limit: int = 5) -> list[dict]:
     """
     Búsqueda asíncrona en Semantic Scholar API.
     """
@@ -14,7 +16,7 @@ async def search_semantic_scholar(query: str, limit: int = 5) -> List[Dict]:
     params = {
         "query": query,
         "limit": limit,
-        "fields": "title,authors,year,abstract,venue,url,openAccessPdf,citationCount"
+        "fields": "title,authors,year,abstract,venue,url,openAccessPdf,citationCount",
     }
     async with httpx.AsyncClient() as client:
         try:

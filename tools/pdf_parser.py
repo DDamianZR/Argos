@@ -1,7 +1,9 @@
 import logging
+
 import pymupdf4llm
 
 logger = logging.getLogger(__name__)
+
 
 def parse_pdf(pdf_path: str) -> str:
     """
