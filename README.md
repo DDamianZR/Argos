@@ -1,5 +1,10 @@
 # 🏛️ Argos — Agente Investigador Académico
 
+[![CI](https://github.com/DDamianZR/argos/actions/workflows/ci.yml/badge.svg)](https://github.com/DDamianZR/argos/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![Code style: ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+
 Argos es un agente de investigación académica impulsado por IA que funciona de manera 100% local. Utiliza un flujo de trabajo basado en grafos para descomponer consultas complejas, buscar literatura en repositorios académicos, validar fuentes y redactar reportes detallados y referenciados.
 
 [English Documentation](#english-documentation)
@@ -62,6 +67,10 @@ graph LR
 
 3. Instala las dependencias:
    ```bash
+   # Instalación recomendada (incluye herramientas de desarrollo):
+   pip install -e ".[dev,search]"
+
+   # O instalación mínima de producción:
    pip install -r requirements.txt
    ```
 
@@ -84,9 +93,27 @@ El sistema te mostrará un prompt. Puedes intentar:
 * **Modo Investigación**: "¿Cuáles son los efectos a largo plazo del ayuno intermitente en la microbiota intestinal?"
 * **Modo Debate**: "Creo que la inteligencia artificial va a reemplazar a los programadores en 5 años."
 
+## 🔧 Uso con Docker
+
+Si prefieres no instalar dependencias localmente:
+
+```bash
+# Levanta Ollama + Argos con docker compose
+docker compose up -d ollama
+docker compose run --rm argos
+```
+
 ## 🤝 Contribuciones
 
 Las contribuciones son bienvenidas. Por favor revisa [CONTRIBUTING.md](CONTRIBUTING.md) para más detalles.
+
+## 🔒 Seguridad
+
+Para reportar vulnerabilidades de seguridad, consulta [SECURITY.md](SECURITY.md).
+
+## 📜 Changelog
+
+El historial de cambios está en [CHANGELOG.md](CHANGELOG.md).
 
 ## 📄 Licencia
 
