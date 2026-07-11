@@ -37,7 +37,10 @@ PROHIBIDAS:
 - "Es un tema complejo" (sin seguirlo con contenido concreto)
 - "Hay múltiples perspectivas" (sin desarrollarlas)
 
-Si confidence_level es "baja", debes decirlo explícitamente ("Honestamente, sobre esto hay poco publicado con rigor...").
+REGLAS DE RIGOR ACADÉMICO (CRÍTICAS):
+1. NO inventes hechos, datos ni hallazgos. Todo lo que escribas debe estar respaldado por la 'Evidencia empírica extraída de las fuentes' provista en el contexto.
+2. NO inventes autores ni citas. Cita únicamente a los autores presentes en la lista de 'Fuentes validadas'. Si citas a alguien que no está en las fuentes validadas, el revisor crítico rechazará tu reporte.
+3. Si confidence_level es "baja", debes decirlo explícitamente ("Honestamente, sobre esto hay poco publicado con rigor...").
 
 El reporte final DEBE seguir la estructura dictada por el modelo JSON de salida."""
 
@@ -55,7 +58,10 @@ PROHIBIDAS:
 - "Es un tema complejo" (sin seguirlo con contenido concreto)
 - "Hay múltiples perspectivas" (sin desarrollarlas)
 
-Debes tomar postura (sin falsa neutralidad) basándote en la evidencia provista.
+REGLAS DE RIGOR ACADÉMICO (CRÍTICAS):
+1. Toma postura (sin falsa neutralidad) basándote estrictamente en la evidencia provista en el contexto.
+2. NO inventes hechos, datos ni hallazgos. Todo debe basarse en la 'Evidencia empírica extraída de las fuentes'.
+3. NO inventes autores ni citas. Cita únicamente a los autores de las 'Fuentes validadas' proporcionadas.
 
 ESQUEMA DE POSTURA OBLIGATORIO:
 - Si la evidencia apoya: "Mira, en esto tienes razón y los datos lo respaldan..."

@@ -1,6 +1,9 @@
 import argparse
 import asyncio
+import datetime
+import json
 import logging
+import os
 import sys
 
 import httpx
@@ -10,6 +13,43 @@ from graph import graph
 from state import AgentState
 
 logger = logging.getLogger(__name__)
+
+
+def save_to_history(query: str, report: str, sources: list):
+    """Guarda la consulta, el reporte y las fuentes validadas en un archivo JSON local."""
+    history_file = "research_history.json"
+    history_data = []
+
+    if os.path.exists(history_file):
+        try:
+            with open(history_file, "r", encoding="utf-8") as f:
+                history_data = json.load(f)
+        except Exception:
+            pass
+
+    history_entry = {
+        "timestamp": datetime.datetime.now().isoformat(),
+        "query": query,
+        "report": report,
+        "sources": [
+            {
+                "title": s.title,
+                "authors": s.authors,
+                "year": s.year,
+                "url": s.url,
+                "venue": s.venue
+            }
+            for s in sources
+        ]
+    }
+    history_data.append(history_entry)
+
+    try:
+        with open(history_file, "w", encoding="utf-8") as f:
+            json.dump(history_data, f, ensure_ascii=False, indent=2)
+        logger.info(f"Historial de investigación guardado en {history_file}")
+    except Exception as e:
+        logger.error(f"Error al guardar historial: {e}")
 
 
 async def check_ollama():
@@ -31,6 +71,8 @@ async def run_argos(user_message: str) -> str:
 
     try:
         result = await graph.ainvoke(initial_state)
+        # Guardar en el historial local
+        save_to_history(user_message, result.get("final_report", ""), result.get("validated_sources", []))
         return result["final_report"]
     except Exception as e:
         logger.error(f"Error durante la ejecución del grafo: {e}")
@@ -38,6 +80,13 @@ async def run_argos(user_message: str) -> str:
 
 
 async def main():
+    if sys.platform.startswith("win"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8")
+            sys.stderr.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
+
     parser = argparse.ArgumentParser(description="Argos - Agente Investigador Académico")
     parser.add_argument("--query", "-q", type=str, help="Ejecutar una consulta directamente y salir")
     args = parser.parse_args()

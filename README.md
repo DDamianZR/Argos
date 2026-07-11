@@ -51,12 +51,14 @@ graph LR
 ## ⚙️ Instalación
 
 1. Clona este repositorio:
+
    ```bash
    git clone https://github.com/tu-usuario/argos.git
    cd argos
    ```
 
 2. Crea y activa un entorno virtual:
+
    ```bash
    python -m venv venv
    # En Windows:
@@ -66,6 +68,7 @@ graph LR
    ```
 
 3. Instala las dependencias:
+
    ```bash
    # Instalación recomendada (incluye herramientas de desarrollo):
    pip install -e ".[dev,search]"
@@ -90,8 +93,8 @@ python main.py
 
 El sistema te mostrará un prompt. Puedes intentar:
 
-* **Modo Investigación**: "¿Cuáles son los efectos a largo plazo del ayuno intermitente en la microbiota intestinal?"
-* **Modo Debate**: "Creo que la inteligencia artificial va a reemplazar a los programadores en 5 años."
+- **Modo Investigación**: "¿Cuáles son los efectos a largo plazo del ayuno intermitente en la microbiota intestinal?"
+- **Modo Debate**: "Creo que la inteligencia artificial va a reemplazar a los programadores en 5 años."
 
 ## 🔧 Uso con Docker
 
@@ -122,16 +125,51 @@ Este proyecto está bajo la Licencia MIT. Consulta el archivo [LICENSE](LICENSE)
 ---
 
 <a id="english-documentation"></a>
+
 # 🏛️ Argos — Academic Research Agent
 
 Argos is an AI-powered academic research agent that runs 100% locally. It uses a graph-based workflow to decompose complex queries, search literature in academic repositories, validate sources, and write detailed, referenced reports.
 
 ## 🚀 Features
 
-- **Fully Local & Private**: Uses local LLMs via Ollama. 
+- **Fully Local & Private**: Uses local LLMs via Ollama.
 - **Orchestrated Workflow**: Classifies, decomposes, searches, validates, and writes autonomously using LangGraph.
 - **Reliable Sources**: Searches Semantic Scholar and restricts web results to academic domains.
 - **Debate Mode**: Can take an evidence-based stance to contrast a thesis you propose.
 - **Full Transparency**: Cites the exact sources.
 
 See installation instructions in the Spanish section. Run with `python main.py`.
+
+Paso 1: Iniciar y preparar Ollama
+Iniciar la aplicación: En Windows, Ollama suele ejecutarse automáticamente en segundo plano (puedes ver su icono en la barra de tareas, al lado del reloj). Si no está corriendo, búscalo en el menú Inicio de Windows como Ollama y ejecútalo. (Alternativamente, puedes abrir una terminal y ejecutar ollama serve, pero abrir la aplicación es lo más sencillo).
+
+Descargar/Verificar el modelo: Abre una terminal (PowerShell o CMD) y asegúrate de tener descargado el modelo llama3 (que es el configurado en tu archivo
+
+.env
+):
+
+powershell
+ollama run llama3
+(Si ya lo tienes, iniciará un chat en la terminal del cual puedes salir escribiendo /bye. Si no lo tienes, comenzará a descargarse).
+
+Paso 2: Ejecutar el agente Argos
+Abre una terminal nueva en Windows (por ejemplo, PowerShell) y ejecuta los siguientes comandos en orden:
+
+Navegar a la carpeta del proyecto:
+
+powershell
+cd "c:\Users\damia\Documents\Proyectos\Argos - copia"
+Activar el entorno virtual de Python:
+
+powershell
+.\venv\Scripts\activate
+(Verás que aparece (venv) al inicio de la línea de comandos indicando que se activó correctamente).
+
+Instalar dependencias (solo si es la primera vez que lo configuras):
+
+powershell
+pip install -r requirements.txt
+Iniciar el agente:
+
+powershell
+python main.py

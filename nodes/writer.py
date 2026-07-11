@@ -14,15 +14,35 @@ async def synthesize_report(state: AgentState) -> dict:
     """
     Sintetiza la información validada en un reporte final con estilo conversacional
     y referencias en formato APA, adaptando la estructura según el modo (investigación/debate).
+    Usa la evidencia real extraída en el evidence_map y atiende al feedback de revisión crítica.
     """
     logger.info("Iniciando nodo: synthesize_report")
     try:
         llm = ChatOllama(model=OLLAMA_MODEL, temperature=0, base_url=OLLAMA_BASE_URL)
 
         sources_context = "\n".join([f"- {s.authors} ({s.year}). {s.title}. {s.url}" for s in state.validated_sources])
+        
+        # Construir el contexto de la evidencia empírica real
+        evidence_list = []
+        for q, findings in state.evidence_map.items():
+            if findings:
+                evidence_list.append(f"Subpregunta / Línea de investigación: {q}")
+                for f in findings:
+                    evidence_list.append(f"  - {f}")
+        
+        evidence_context = "\n".join(evidence_list) if evidence_list else "No se dispone de evidencia empírica directa de los abstracts/documentos."
 
         context = f"Confianza de la investigación: {state.confidence_level}\n\n"
-        context += f"Fuentes validadas:\n{sources_context}\n\n"
+        context += f"Fuentes validadas (Citas permitidas):\n{sources_context}\n\n"
+        context += f"Evidencia empírica extraída de las fuentes:\n{evidence_context}\n\n"
+        
+        # Integrar feedback de la revisión crítica si existe
+        if state.review_feedback and state.review_feedback != "Aprobado.":
+            logger.info("Aplicando feedback de la revisión crítica anterior al redactor.")
+            context += (
+                f"\n⚠️ CRITICAL FEEDBACK DE REVISIÓN ANTERIOR (DEBES CORREGIR ESTO):\n"
+                f"{state.review_feedback}\n\n"
+            )
 
         if state.mode == "debate":
             prompt = WRITER_DEBATE_PROMPT
@@ -68,4 +88,5 @@ async def synthesize_report(state: AgentState) -> dict:
         return {"final_report": reporte_md}
     except Exception as e:
         logger.error(f"Error en writer (Ollama no disponible?): {e}")
-        return {"final_report": "Error: Ollama no está disponible o el modelo falló al estructurar la salida."}
+        return {"final_report": f"Error: El modelo local no pudo redactar el reporte. Detalles: {e}"}
+

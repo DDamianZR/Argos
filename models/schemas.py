@@ -10,6 +10,8 @@ class Source(BaseModel):
     venue: str = Field(description="Revista o institución")
     url: str = Field(description="URL de acceso al documento")
     domain: str = Field(description="Dominio extraído de la URL")
+    abstract: str = Field(default="", description="Resumen o abstract del documento")
+    content: str = Field(default="", description="Contenido extendido o texto completo extraído")
     is_valid: bool = False
     rejection_reason: str | None = None
 

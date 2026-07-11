@@ -1,3 +1,4 @@
+import logging
 from langgraph.graph import END, StateGraph
 
 from nodes.classifier import classify_mode
@@ -5,7 +6,10 @@ from nodes.decomposer import decompose_question
 from nodes.searcher import parallel_search
 from nodes.validator import validate_sources
 from nodes.writer import synthesize_report
+from nodes.reviewer import review_report
 from state import AgentState
+
+logger = logging.getLogger(__name__)
 
 # Definición del flujo de trabajo
 workflow = StateGraph(AgentState)
@@ -16,6 +20,7 @@ workflow.add_node("decomposer", decompose_question)
 workflow.add_node("searcher", parallel_search)
 workflow.add_node("validator", validate_sources)
 workflow.add_node("writer", synthesize_report)
+workflow.add_node("reviewer", review_report)
 
 workflow.set_entry_point("classifier")
 workflow.add_edge("classifier", "decomposer")
@@ -30,8 +35,18 @@ def should_retry_search(state: AgentState) -> str:
     return "continue"
 
 
-workflow.add_conditional_edges("validator", should_retry_search, {"retry": "searcher", "continue": "writer"})
+def should_revise_report(state: AgentState) -> str:
+    # Si hay feedback de rechazo y no hemos superado el límite de 3 revisiones, volvemos a redactar
+    if state.review_feedback and state.review_feedback != "Aprobado." and state.review_retries < 3:
+        logger.info(f"Reporte rechazado (Intento {state.review_retries}). Redirigiendo a re-redacción.")
+        return "revise"
+    logger.info("Reporte aprobado por el revisor crítico o límite de reintentos alcanzado.")
+    return "approve"
 
-workflow.add_edge("writer", END)
+
+workflow.add_conditional_edges("validator", should_retry_search, {"retry": "searcher", "continue": "writer"})
+workflow.add_edge("writer", "reviewer")
+workflow.add_conditional_edges("reviewer", should_revise_report, {"revise": "writer", "approve": END})
 
 graph = workflow.compile()
+

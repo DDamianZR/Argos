@@ -23,3 +23,5 @@ class AgentState(BaseModel):
     gaps: list[str] = []
     retry_counts: dict[str, int] = {}  # source_url -> intentos
     final_report: str = ""
+    review_feedback: str = ""
+    review_retries: int = 0
