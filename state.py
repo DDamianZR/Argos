@@ -22,6 +22,7 @@ class AgentState(BaseModel):
     confidence_level: Literal["alta", "media", "baja"] = "alta"
     gaps: list[str] = []
     retry_counts: dict[str, int] = {}  # source_url -> intentos
+    search_retries: int = 0  # nº de veces que el validador ha reenviado el flujo al buscador
     final_report: str = ""
     review_feedback: str = ""
     review_retries: int = 0

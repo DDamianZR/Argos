@@ -1,12 +1,14 @@
 import logging
+
 from langgraph.graph import END, StateGraph
 
+from config import MAX_RETRIES
 from nodes.classifier import classify_mode
 from nodes.decomposer import decompose_question
+from nodes.reviewer import review_report
 from nodes.searcher import parallel_search
 from nodes.validator import validate_sources
 from nodes.writer import synthesize_report
-from nodes.reviewer import review_report
 from state import AgentState
 
 logger = logging.getLogger(__name__)
@@ -29,8 +31,16 @@ workflow.add_edge("searcher", "validator")
 
 
 def should_retry_search(state: AgentState) -> str:
+    if state.search_retries >= MAX_RETRIES:
+        logger.info(
+            f"Límite global de reintentos de búsqueda alcanzado ({state.search_retries}/{MAX_RETRIES}). Continuando."
+        )
+        return "continue"
+
     pending = [s for s in state.candidate_sources if not s.is_valid and state.retry_counts.get(s.url, 0) < 2]
     if pending and len(state.validated_sources) < 3:
+        state.search_retries += 1
+        logger.info(f"Reintentando búsqueda ({state.search_retries}/{MAX_RETRIES}).")
         return "retry"
     return "continue"
 
@@ -49,4 +59,3 @@ workflow.add_edge("writer", "reviewer")
 workflow.add_conditional_edges("reviewer", should_revise_report, {"revise": "writer", "approve": END})
 
 graph = workflow.compile()
-
