@@ -1,33 +1,37 @@
 """Tests para nodes/validator.py — lógica pura, sin LLM ni red."""
 
 from unittest.mock import AsyncMock, MagicMock
+
 import pytest
 
 from config import ALLOWED_DOMAINS, ALLOWED_SUFFIXES
 from models.schemas import Source
-from nodes.validator import is_domain_allowed, validate_sources, ExtractedFindingsList
+from nodes.validator import ExtractedFindingsList, is_domain_allowed, validate_sources
 from state import AgentState
 
 # ---------------------------------------------------------------------------
 # Mocks de red y LLM para aislar los tests de lógica
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture(autouse=True)
 def mock_dependencies(monkeypatch):
     # Mock de la función de descarga de contenido
     async def mock_fetch(source):
         return source.abstract or "mocked content"
+
     monkeypatch.setattr("nodes.validator.fetch_source_content", mock_fetch)
 
     # Mock de ChatOllama para la extracción estructurada de evidencias
     class MockLLM:
         def __init__(self, **kwargs):
             pass
+
         def with_structured_output(self, schema):
             mock = MagicMock()
             mock.ainvoke = AsyncMock(return_value=ExtractedFindingsList(findings=[]))
             return mock
-            
+
     monkeypatch.setattr("nodes.validator.ChatOllama", MockLLM)
 
 
@@ -225,4 +229,3 @@ class TestValidateSources:
         state = _make_state(candidate_sources=[_source("https://library.mit.edu/paper/123", "library.mit.edu")])
         result = await validate_sources(state)
         assert len(result["validated_sources"]) == 1
-
