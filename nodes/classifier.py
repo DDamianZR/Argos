@@ -4,7 +4,7 @@ from typing import Literal
 from langchain_ollama import ChatOllama
 from pydantic import BaseModel
 
-from config import OLLAMA_BASE_URL, OLLAMA_MODEL
+import config
 from models.prompts import CLASSIFIER_PROMPT
 from state import AgentState
 
@@ -23,7 +23,7 @@ async def classify_mode(state: AgentState) -> dict:
     """
     logger.info("Iniciando nodo: classify_mode")
     try:
-        llm = ChatOllama(model=OLLAMA_MODEL, temperature=0, base_url=OLLAMA_BASE_URL)
+        llm = ChatOllama(model=config.OLLAMA_MODEL, temperature=0, base_url=config.OLLAMA_BASE_URL)
         structured_llm = llm.with_structured_output(ClassificationResult)
 
         response = await structured_llm.ainvoke([("system", CLASSIFIER_PROMPT), ("user", state.user_message)])

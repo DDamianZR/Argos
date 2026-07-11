@@ -1,15 +1,16 @@
+import contextlib
 import logging
 import os
 import re
 import tempfile
-from typing import Literal
 
 import httpx
 from langchain_ollama import ChatOllama
 from lxml import html
 from pydantic import BaseModel, Field
 
-from config import ALLOWED_DOMAINS, ALLOWED_SUFFIXES, OLLAMA_BASE_URL, OLLAMA_MODEL
+import config
+from config import ALLOWED_DOMAINS, ALLOWED_SUFFIXES
 from models.schemas import Source
 from state import AgentState
 from tools.pdf_parser import parse_pdf
@@ -72,10 +73,8 @@ async def fetch_source_content(source: Source) -> str:
                     logger.debug(f"PDF parseado con éxito ({len(pdf_text)} caracteres)")
                     return pdf_text
                 finally:
-                    try:
+                    with contextlib.suppress(OSError):
                         os.unlink(tmp_path)
-                    except Exception:
-                        pass
             else:
                 # Parsear texto visible de HTML
                 tree = html.fromstring(resp.content)
@@ -109,7 +108,7 @@ async def validate_sources(state: AgentState) -> dict:
         # Evitar URLs ya procesadas o duplicados de títulos muy similares
         if any(v.url == source.url for v in validated):
             continue
-            
+
         title_key = source.title.lower().strip()
         if title_key in seen_titles:
             continue
@@ -139,7 +138,7 @@ async def validate_sources(state: AgentState) -> dict:
     # Limitar el procesamiento intensivo a un máximo de 5 fuentes nuevas por iteración
     # para evitar sobrecargar la máquina local y el ancho de banda.
     new_validated_sources = candidates_to_process[:5]
-    
+
     # 2. Descargar contenido real para las nuevas fuentes validadas
     for source in new_validated_sources:
         content = await fetch_source_content(source)
@@ -150,11 +149,11 @@ async def validate_sources(state: AgentState) -> dict:
     if new_validated_sources and state.subquestions:
         logger.info(f"Extrayendo hallazgos de {len(new_validated_sources)} nuevas fuentes validadas...")
         try:
-            llm = ChatOllama(model=OLLAMA_MODEL, temperature=0, base_url=OLLAMA_BASE_URL)
+            llm = ChatOllama(model=config.OLLAMA_MODEL, temperature=0, base_url=config.OLLAMA_BASE_URL)
             structured_llm = llm.with_structured_output(ExtractedFindingsList)
-            
+
             subquestions_str = "\n".join([f"- {q}" for q in state.subquestions])
-            
+
             for source in new_validated_sources:
                 doc_context = (
                     f"Título: {source.title}\n"
@@ -163,7 +162,7 @@ async def validate_sources(state: AgentState) -> dict:
                     f"Abstract/Resumen: {source.abstract}\n"
                     f"Contenido: {source.content[:4000]}"
                 )
-                
+
                 prompt = (
                     "Eres un Fact Checker y extractor de evidencia científica.\n"
                     "Tu objetivo es extraer hallazgos específicos del documento proporcionado que respondan "
@@ -177,12 +176,17 @@ async def validate_sources(state: AgentState) -> dict:
                     f"ej. con formato (Apellido, {source.year or 's.f.'}).\n"
                     "4. Si el documento no responde a ninguna de las subpreguntas, devuelve una lista vacía.\n"
                 )
-                
-                response = await structured_llm.ainvoke([
-                    ("system", "Eres un asistente de investigación académica que extrae evidencia real sin alucinaciones."),
-                    ("user", prompt)
-                ])
-                
+
+                response = await structured_llm.ainvoke(
+                    [
+                        (
+                            "system",
+                            "Eres un asistente de investigación académica que extrae evidencia real sin alucinaciones.",
+                        ),
+                        ("user", prompt),
+                    ]
+                )
+
                 if response and response.findings:
                     for item in response.findings:
                         sq = item.subquestion.strip()
@@ -192,11 +196,11 @@ async def validate_sources(state: AgentState) -> dict:
                             if q.lower() in sq.lower() or sq.lower() in q.lower():
                                 matched_q = q
                                 break
-                        
+
                         if matched_q:
                             logger.debug(f"Hallazgo mapeado a subpregunta: '{matched_q[:40]}...' -> {item.finding}")
                             evidence_map[matched_q].append(item.finding)
-                            
+
         except Exception as e:
             logger.error(f"Error durante la extracción de evidencias con el LLM: {e}")
 
@@ -212,6 +216,5 @@ async def validate_sources(state: AgentState) -> dict:
         "validated_sources": validated,
         "retry_counts": retry_counts,
         "confidence_level": confidence,
-        "evidence_map": evidence_map
+        "evidence_map": evidence_map,
     }
-

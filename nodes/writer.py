@@ -2,12 +2,31 @@ import logging
 
 from langchain_ollama import ChatOllama
 
-from config import OLLAMA_BASE_URL, OLLAMA_MODEL
+import config
 from models.prompts import WRITER_DEBATE_PROMPT, WRITER_INVESTIGACION_PROMPT
 from models.schemas import DebateReport, ResearchReport
 from state import AgentState
 
 logger = logging.getLogger(__name__)
+
+
+def _no_evidence_report(state: AgentState) -> str:
+    """Reporte honesto cuando no hay fuentes validadas o evidencia empírica extraída.
+
+    Se prefiere un mensaje transparente al usuario antes que dejar al LLM redactar
+    afirmaciones sin respaldo — la fidelidad importa más que producir siempre un texto.
+    """
+    subject = state.thesis if state.mode == "debate" else state.main_question
+    return (
+        "## No pude generar un reporte con base sólida\n"
+        f"Buscando sobre: *{subject}*, no encontré fuentes académicas suficientes "
+        "que respondan directamente a tu consulta (o Ollama devolvió una respuesta vacía).\n\n"
+        "**Qué puedes probar:**\n"
+        "- Reformula la pregunta con términos técnicos más específicos.\n"
+        "- Escribe la consulta en inglés — hay más literatura académica indexada.\n"
+        "- Si el tema es muy nuevo o de nicho, es posible que aún no exista producción académica accesible.\n"
+        "- Verifica que Ollama esté corriendo y el modelo respondiendo (`ollama run <modelo>`).\n"
+    )
 
 
 async def synthesize_report(state: AgentState) -> dict:
@@ -17,11 +36,21 @@ async def synthesize_report(state: AgentState) -> dict:
     Usa la evidencia real extraída en el evidence_map y atiende al feedback de revisión crítica.
     """
     logger.info("Iniciando nodo: synthesize_report")
+
+    if not state.validated_sources:
+        logger.warning("No hay fuentes validadas — omitiendo la redacción para evitar alucinaciones.")
+        return {"final_report": _no_evidence_report(state)}
+
+    has_any_evidence = any(state.evidence_map.get(q) for q in state.subquestions)
+    if not has_any_evidence:
+        logger.warning("No hay evidencia empírica extraída — omitiendo la redacción para evitar alucinaciones.")
+        return {"final_report": _no_evidence_report(state)}
+
     try:
-        llm = ChatOllama(model=OLLAMA_MODEL, temperature=0, base_url=OLLAMA_BASE_URL)
+        llm = ChatOllama(model=config.OLLAMA_MODEL, temperature=0, base_url=config.OLLAMA_BASE_URL)
 
         sources_context = "\n".join([f"- {s.authors} ({s.year}). {s.title}. {s.url}" for s in state.validated_sources])
-        
+
         # Construir el contexto de la evidencia empírica real
         evidence_list = []
         for q, findings in state.evidence_map.items():
@@ -29,20 +58,21 @@ async def synthesize_report(state: AgentState) -> dict:
                 evidence_list.append(f"Subpregunta / Línea de investigación: {q}")
                 for f in findings:
                     evidence_list.append(f"  - {f}")
-        
-        evidence_context = "\n".join(evidence_list) if evidence_list else "No se dispone de evidencia empírica directa de los abstracts/documentos."
+
+        evidence_context = (
+            "\n".join(evidence_list)
+            if evidence_list
+            else "No se dispone de evidencia empírica directa de los abstracts/documentos."
+        )
 
         context = f"Confianza de la investigación: {state.confidence_level}\n\n"
         context += f"Fuentes validadas (Citas permitidas):\n{sources_context}\n\n"
         context += f"Evidencia empírica extraída de las fuentes:\n{evidence_context}\n\n"
-        
+
         # Integrar feedback de la revisión crítica si existe
         if state.review_feedback and state.review_feedback != "Aprobado.":
             logger.info("Aplicando feedback de la revisión crítica anterior al redactor.")
-            context += (
-                f"\n⚠️ CRITICAL FEEDBACK DE REVISIÓN ANTERIOR (DEBES CORREGIR ESTO):\n"
-                f"{state.review_feedback}\n\n"
-            )
+            context += f"\n⚠️ CRITICAL FEEDBACK DE REVISIÓN ANTERIOR (DEBES CORREGIR ESTO):\n{state.review_feedback}\n\n"
 
         if state.mode == "debate":
             prompt = WRITER_DEBATE_PROMPT
@@ -89,4 +119,3 @@ async def synthesize_report(state: AgentState) -> dict:
     except Exception as e:
         logger.error(f"Error en writer (Ollama no disponible?): {e}")
         return {"final_report": f"Error: El modelo local no pudo redactar el reporte. Detalles: {e}"}
-

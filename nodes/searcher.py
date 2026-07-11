@@ -4,13 +4,13 @@ import logging
 from config import EXA_API_KEY, MAX_SEARCH_RESULTS, TAVILY_API_KEY
 from models.schemas import Source
 from state import AgentState
+from tools.arxiv import search_arxiv
+from tools.crossref import search_crossref
 from tools.ddg_lite import search_duckduckgo_lite
 from tools.exa_search import search_exa
+from tools.pubmed import search_pubmed
 from tools.semantic_scholar import search_semantic_scholar
 from tools.tavily_search import search_tavily
-from tools.arxiv import search_arxiv
-from tools.pubmed import search_pubmed
-from tools.crossref import search_crossref
 
 logger = logging.getLogger(__name__)
 
@@ -194,4 +194,3 @@ async def parallel_search(state: AgentState) -> dict:
 
     logger.info(f"Se encontraron {len(unique_candidates)} fuentes candidatas únicas")
     return {"candidate_sources": unique_candidates}
-

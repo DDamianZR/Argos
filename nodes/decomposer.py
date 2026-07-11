@@ -2,7 +2,7 @@ import logging
 
 from langchain_ollama import ChatOllama
 
-from config import OLLAMA_BASE_URL, OLLAMA_MODEL
+import config
 from models.prompts import DECOMPOSER_PROMPT
 from models.schemas import Decomposition
 from state import AgentState
@@ -20,7 +20,7 @@ async def decompose_question(state: AgentState) -> dict:
         prompt += f"\n\nLa tesis del usuario es: {state.thesis}"
 
     try:
-        llm = ChatOllama(model=OLLAMA_MODEL, temperature=0, base_url=OLLAMA_BASE_URL)
+        llm = ChatOllama(model=config.OLLAMA_MODEL, temperature=0, base_url=config.OLLAMA_BASE_URL)
         structured_llm = llm.with_structured_output(Decomposition)
 
         response = await structured_llm.ainvoke([("system", prompt), ("user", state.main_question)])
