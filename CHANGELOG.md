@@ -30,5 +30,5 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 - Docker y docker-compose para despliegue containerizado
 - Pre-commit hooks con Ruff para calidad de código
 
-[Unreleased]: https://github.com/DDamianZR/argos/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/DDamianZR/argos/releases/tag/v0.1.0
+[Unreleased]: https://github.com/ddzendreros/Argos/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/ddzendreros/Argos/releases/tag/v0.1.0

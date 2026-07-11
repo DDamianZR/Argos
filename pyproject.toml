@@ -25,10 +25,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/DDamianZR/argos"
-Repository = "https://github.com/DDamianZR/argos"
-Issues = "https://github.com/DDamianZR/argos/issues"
-Changelog = "https://github.com/DDamianZR/argos/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/ddzendreros/Argos"
+Repository = "https://github.com/ddzendreros/Argos"
+Issues = "https://github.com/ddzendreros/Argos/issues"
+Changelog = "https://github.com/ddzendreros/Argos/blob/main/CHANGELOG.md"
 
 dependencies = [
     "langgraph>=0.0.60",
