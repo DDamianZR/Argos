@@ -88,22 +88,77 @@ graph LR
 
 Antes de ejecutar, asegúrate de que Ollama esté corriendo en segundo plano. En Windows suele iniciarse solo; en Linux/macOS puedes lanzarlo con `ollama serve`.
 
-Ejecuta el script principal:
+### Modo interactivo
 
 ```bash
 python main.py
 ```
 
-El sistema te mostrará un prompt. Puedes intentar:
+Prueba con:
 
 - **Modo Investigación**: `¿Cuáles son los efectos a largo plazo del ayuno intermitente en la microbiota intestinal?`
 - **Modo Debate**: `Creo que la inteligencia artificial va a reemplazar a los programadores en 5 años.`
 
-También puedes ejecutar una única consulta sin entrar al modo interactivo:
+### Flags de la CLI
+
+| Flag | Descripción |
+|---|---|
+| `-q`, `--query` | Ejecuta una consulta directamente y sale (modo no interactivo). |
+| `-o`, `--output` | Guarda el reporte como archivo Markdown en la ruta indicada. |
+| `-m`, `--model` | Modelo de Ollama a usar (sobreescribe `OLLAMA_MODEL` del `.env`). |
+| `-v`, `--verbose` | Muestra logs INFO en consola (por defecto sólo WARNING). |
+| `--version` | Imprime la versión de Argos. |
+
+Ejemplos:
 
 ```bash
-python main.py --query "¿Cuáles son los efectos del ejercicio en la memoria?"
+# Una sola consulta, reporte guardado a archivo
+python main.py -q "efectos del ejercicio en la memoria" -o reporte.md
+
+# Cambiar el modelo Ollama sin editar .env
+python main.py -m mistral
+
+# Ver los pasos del pipeline en la consola
+python main.py -v
 ```
+
+### Ejemplo de output
+
+```markdown
+## ¿De qué va esto?
+Básicamente estás preguntando si el ayuno intermitente cambia la composición
+de tu microbiota. La evidencia sugiere que sí, y de forma dependiente del
+tiempo de restricción.
+
+## Lo que encontré
+- El ayuno de 16h aumenta la diversidad bacteriana en modelos animales (Zhang et al., 2020)
+- Se observa mayor abundancia de Akkermansia muciniphila tras 8 semanas (Li et al., 2022)
+- Los efectos revierten al reanudar la ingesta continua (Patel & Gomez, 2023)
+
+## Lo que todavía no está claro
+- Falta evidencia en humanos con seguimiento > 12 meses
+- Los efectos en microbiota infantil no están caracterizados
+
+## Fuentes que usé
+1. Zhang, X. et al. (2020). Intermittent fasting and gut microbiota. Nature Reviews Gastroenterology. https://…
+```
+
+## 🐛 Troubleshooting
+
+**`❌ No se puede conectar a Ollama en http://localhost:11434`**
+Ollama no está corriendo. En Windows abre la app; en Linux/macOS: `ollama serve`.
+
+**`❌ El modelo 'llama3' no está instalado en Ollama`**
+Descarga el modelo: `ollama pull llama3`. Cualquier otro modelo también sirve — pásalo con `-m mistral`, `-m qwen2.5`, etc.
+
+**El reporte dice "No pude generar un reporte con base sólida"**
+Es honesto: no se encontraron fuentes académicas suficientes para tu consulta. Reformula con términos más específicos o intenta la consulta en inglés (hay más literatura indexada).
+
+**Las búsquedas son muy lentas / no encuentran nada**
+Verifica tu conexión a internet — Argos consulta Semantic Scholar, arXiv, PubMed, CrossRef y DuckDuckGo. Puedes limitar `MAX_SEARCH_RESULTS` en `.env` para acelerar.
+
+**Ollama responde pero el reporte tarda mucho**
+Usa un modelo más pequeño (`-m llama3.2:3b` o `-m qwen2.5:3b`). La inferencia local escala con el tamaño del modelo.
 
 ## 🔧 Uso con Docker
 
@@ -158,5 +213,27 @@ pip install -e ".[dev,search]"
 cp .env.example .env
 python main.py
 ```
+
+## 🖥️ CLI Flags
+
+| Flag | Description |
+|---|---|
+| `-q`, `--query` | Run a single query and exit (non-interactive mode). |
+| `-o`, `--output` | Save the report as a Markdown file to the given path. |
+| `-m`, `--model` | Ollama model to use (overrides `OLLAMA_MODEL` in `.env`). |
+| `-v`, `--verbose` | Show INFO logs (default is WARNING only). |
+| `--version` | Print the Argos version. |
+
+```bash
+python main.py -q "effects of exercise on memory" -o report.md
+python main.py -m mistral
+```
+
+## 🐛 Troubleshooting
+
+- **`❌ Cannot connect to Ollama`** → start Ollama (`ollama serve` or open the app).
+- **`❌ Model 'llama3' is not installed`** → `ollama pull llama3` (or any other model with `-m <name>`).
+- **Report says "No pude generar un reporte con base sólida"** → not enough academic sources found. Try more specific terminology or English queries.
+- **Slow inference** → use a smaller model: `-m llama3.2:3b` or `-m qwen2.5:3b`.
 
 See the Spanish section above for the full guide and architecture details.

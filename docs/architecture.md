@@ -45,9 +45,11 @@ graph TD
     classifier --> decomposer(Descomponedor)
     decomposer --> searcher(Buscador)
     searcher --> validator(Validador)
-    validator -->|Retry (Fuentes insuficientes)| searcher
+    validator -->|Retry (fuentes insuficientes)| searcher
     validator -->|Continue| writer(Escritor)
-    writer --> END((FIN))
+    writer --> reviewer(Revisor Crítico)
+    reviewer -->|Rechaza (alucinaciones detectadas)| writer
+    reviewer -->|Aprueba| END((FIN))
 ```
 
 ### 🔹 Nodo 0: Clasificador (`classifier.py`)
@@ -59,9 +61,16 @@ Recibe la entrada del usuario y determina la intención.
 Las preguntas complejas no se pueden buscar directamente en bases académicas. Este nodo divide la pregunta principal en 3 o 5 sub-preguntas más específicas (y las traduce al inglés si es un tema técnico, dado que hay más literatura en ese idioma). En modo debate, busca argumentos a favor y en contra.
 
 ### 🔹 Nodo 2: Buscador paralelo (`searcher.py`)
-Toma las sub-preguntas y las dispara **en paralelo** hacia distintas fuentes de búsqueda para recopilar `candidate_sources`.
-1.  **Semantic Scholar:** Busca papers reales, priorizando los más recientes y citados.
-2.  **DuckDuckGo:** Se utiliza de forma suplementaria restringiendo las búsquedas con filtros como `site:edu`, `site:arxiv.org`, etc.
+Toma las sub-preguntas y las dispara **en paralelo** hacia varias fuentes académicas gratuitas para recopilar `candidate_sources`.
+
+1.  **Semantic Scholar** — papers reales, priorizando los más recientes y citados.
+2.  **arXiv** — preprints de ciencias físicas, matemáticas, ciencia de la computación y áreas afines.
+3.  **PubMed** — literatura biomédica y ciencias de la vida.
+4.  **CrossRef** — metadatos DOI de artículos académicos publicados.
+5.  **DuckDuckGo (lite)** — búsqueda web restringida con filtros como `site:edu`, `site:arxiv.org`, etc.
+6.  **Exa / Tavily** (opcionales) — si se configuran las API keys correspondientes en `.env`.
+
+Los errores individuales de una fuente no rompen la búsqueda: se usa `asyncio.gather(..., return_exceptions=True)`.
 
 ### 🔹 Nodo 3: Validador (`validator.py`)
 Es el filtro de calidad académico. Toma todas las fuentes encontradas y evalúa rigurosamente si sirven:
@@ -71,10 +80,19 @@ Es el filtro de calidad académico. Toma todas las fuentes encontradas y evalúa
 **Ciclo de Reintento (Retry Loop):** Si tras filtrar las fuentes quedan muy pocas (menos de 3 fuentes validadas), el grafo activa un *Edge Condicional* que **devuelve el flujo al nodo buscador** para intentar buscar más fuentes antes de redactar el texto. Si tras los intentos sigue sin suficientes fuentes, la variable `confidence_level` baja a "Media" o "Baja".
 
 ### 🔹 Nodo 4: Escritor (`writer.py`)
-Aquí se procesa toda la evidencia validada. Utilizando un `response_model` (salida estructurada estricta), este nodo produce el texto final. 
+Aquí se procesa toda la evidencia validada. Utilizando un `response_model` (salida estructurada estricta), este nodo produce el texto final.
+
 *   Aplica un tono en "segunda persona" (conversacional).
 *   Inserta explícitamente las citas de las fuentes validadas en formato APA.
 *   Estructura el documento final dividiéndolo según sea reporte de investigación o argumento de debate.
+*   **Fail-safe anti-alucinación**: si `validated_sources` está vacío o `evidence_map` no contiene ni un solo hallazgo, el nodo **NO llama al LLM**. En su lugar devuelve un mensaje honesto explicando que no hay evidencia suficiente. Esto evita el error clásico de que el modelo redacte un reporte plausible pero sin respaldo real.
+
+### 🔹 Nodo 5: Revisor Crítico (`reviewer.py`)
+Última línea de defensa contra alucinaciones. Compara el borrador del escritor contra la evidencia real extraída y las fuentes validadas.
+
+*   Si detecta citas a autores que no están en la whitelist de fuentes o afirmaciones sin respaldo, **rechaza** y devuelve al escritor con feedback específico.
+*   El escritor incorpora el feedback en su siguiente iteración.
+*   Con `MAX_REVIEW_RETRIES = 3`, si sigue habiendo problemas se aprueba con una nota anexa al reporte.
 
 ---
 
