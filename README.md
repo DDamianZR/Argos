@@ -1,6 +1,6 @@
 # 🏛️ Argos — Agente Investigador Académico
 
-[![CI](https://github.com/DDamianZR/argos/actions/workflows/ci.yml/badge.svg)](https://github.com/DDamianZR/argos/actions/workflows/ci.yml)
+[![CI](https://github.com/ddzendreros/Argos/actions/workflows/ci.yml/badge.svg)](https://github.com/ddzendreros/Argos/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Code style: ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
@@ -53,8 +53,8 @@ graph LR
 1. Clona este repositorio:
 
    ```bash
-   git clone https://github.com/tu-usuario/argos.git
-   cd argos
+   git clone https://github.com/ddzendreros/Argos.git
+   cd Argos
    ```
 
 2. Crea y activa un entorno virtual:
@@ -79,11 +79,14 @@ graph LR
 
 4. Configura el entorno:
    Copia el archivo de ejemplo `.env.example` a `.env` y ajusta las variables si es necesario (el uso por defecto no requiere APIs externas de pago).
+
    ```bash
    cp .env.example .env
    ```
 
 ## 🎮 Uso
+
+Antes de ejecutar, asegúrate de que Ollama esté corriendo en segundo plano. En Windows suele iniciarse solo; en Linux/macOS puedes lanzarlo con `ollama serve`.
 
 Ejecuta el script principal:
 
@@ -93,8 +96,14 @@ python main.py
 
 El sistema te mostrará un prompt. Puedes intentar:
 
-- **Modo Investigación**: "¿Cuáles son los efectos a largo plazo del ayuno intermitente en la microbiota intestinal?"
-- **Modo Debate**: "Creo que la inteligencia artificial va a reemplazar a los programadores en 5 años."
+- **Modo Investigación**: `¿Cuáles son los efectos a largo plazo del ayuno intermitente en la microbiota intestinal?`
+- **Modo Debate**: `Creo que la inteligencia artificial va a reemplazar a los programadores en 5 años.`
+
+También puedes ejecutar una única consulta sin entrar al modo interactivo:
+
+```bash
+python main.py --query "¿Cuáles son los efectos del ejercicio en la memoria?"
+```
 
 ## 🔧 Uso con Docker
 
@@ -132,44 +141,22 @@ Argos is an AI-powered academic research agent that runs 100% locally. It uses a
 
 ## 🚀 Features
 
-- **Fully Local & Private**: Uses local LLMs via Ollama.
+- **Fully Local & Private**: Uses local LLMs via Ollama. Your queries never leave your machine by default.
 - **Orchestrated Workflow**: Classifies, decomposes, searches, validates, and writes autonomously using LangGraph.
 - **Reliable Sources**: Searches Semantic Scholar and restricts web results to academic domains.
-- **Debate Mode**: Can take an evidence-based stance to contrast a thesis you propose.
-- **Full Transparency**: Cites the exact sources.
+- **Debate Mode**: Takes an evidence-based stance to contrast a thesis you propose.
+- **Full Transparency**: Cites the exact sources used for every claim.
 
-See installation instructions in the Spanish section. Run with `python main.py`.
+## ⚙️ Quick Start
 
-Paso 1: Iniciar y preparar Ollama
-Iniciar la aplicación: En Windows, Ollama suele ejecutarse automáticamente en segundo plano (puedes ver su icono en la barra de tareas, al lado del reloj). Si no está corriendo, búscalo en el menú Inicio de Windows como Ollama y ejecútalo. (Alternativamente, puedes abrir una terminal y ejecutar ollama serve, pero abrir la aplicación es lo más sencillo).
-
-Descargar/Verificar el modelo: Abre una terminal (PowerShell o CMD) y asegúrate de tener descargado el modelo llama3 (que es el configurado en tu archivo
-
-.env
-):
-
-powershell
-ollama run llama3
-(Si ya lo tienes, iniciará un chat en la terminal del cual puedes salir escribiendo /bye. Si no lo tienes, comenzará a descargarse).
-
-Paso 2: Ejecutar el agente Argos
-Abre una terminal nueva en Windows (por ejemplo, PowerShell) y ejecuta los siguientes comandos en orden:
-
-Navegar a la carpeta del proyecto:
-
-powershell
-cd "c:\Users\damia\Documents\Proyectos\Argos - copia"
-Activar el entorno virtual de Python:
-
-powershell
-.\venv\Scripts\activate
-(Verás que aparece (venv) al inicio de la línea de comandos indicando que se activó correctamente).
-
-Instalar dependencias (solo si es la primera vez que lo configuras):
-
-powershell
-pip install -r requirements.txt
-Iniciar el agente:
-
-powershell
+```bash
+git clone https://github.com/ddzendreros/Argos.git
+cd Argos
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -e ".[dev,search]"
+cp .env.example .env
 python main.py
+```
+
+See the Spanish section above for the full guide and architecture details.
