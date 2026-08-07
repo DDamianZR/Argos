@@ -115,7 +115,7 @@ docs/            — Documentación adicional
 
 ## Reporte de Bugs
 
-Si encuentras un error, abre un [Issue](https://github.com/ddzendreros/Argos/issues/new?template=bug_report.md) con:
+Si encuentras un error, abre un [Issue](https://github.com/DDamianZR/Argos/issues/new?template=bug_report.md) con:
 
 1. El comportamiento esperado
 2. El comportamiento real y el error completo
@@ -124,7 +124,7 @@ Si encuentras un error, abre un [Issue](https://github.com/ddzendreros/Argos/iss
 
 ## Propuestas de Funcionalidades
 
-Abre un [Issue](https://github.com/ddzendreros/Argos/issues/new?template=feature_request.md) etiquetado como *enhancement* describiendo el problema que resuelve.
+Abre un [Issue](https://github.com/DDamianZR/Argos/issues/new?template=feature_request.md) etiquetado como *enhancement* describiendo el problema que resuelve.
 
 ## Pull Requests
 

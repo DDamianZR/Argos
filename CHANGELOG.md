@@ -23,7 +23,7 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 - Contador global de reintentos de búsqueda (`search_retries`) que evita loops infinitos si el validador nunca queda satisfecho.
 - `save_to_history` ya no silencia excepciones con `except: pass`: usa logging apropiado y captura tipos específicos.
 - `.gitignore` extendido para cubrir caches de tooling, secretos comunes, artefactos runtime y directorios locales de asistentes IA.
-- URLs unificadas a `github.com/ddzendreros/Argos` en `pyproject.toml`, `CHANGELOG.md`, `CONTRIBUTING.md` y README.
+- URLs unificadas a `github.com/DDamianZR/Argos` en `pyproject.toml`, `CHANGELOG.md`, `CONTRIBUTING.md` y README.
 
 ## [0.1.0] - 2026-05-27
 
@@ -48,5 +48,5 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 - Docker y docker-compose para despliegue containerizado
 - Pre-commit hooks con Ruff para calidad de código
 
-[Unreleased]: https://github.com/ddzendreros/Argos/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/ddzendreros/Argos/releases/tag/v0.1.0
+[Unreleased]: https://github.com/DDamianZR/Argos/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/DDamianZR/Argos/releases/tag/v0.1.0

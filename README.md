@@ -1,6 +1,6 @@
 # 🏛️ Argos — Agente Investigador Académico
 
-[![CI](https://github.com/ddzendreros/Argos/actions/workflows/ci.yml/badge.svg)](https://github.com/ddzendreros/Argos/actions/workflows/ci.yml)
+[![CI](https://github.com/DDamianZR/Argos/actions/workflows/ci.yml/badge.svg)](https://github.com/DDamianZR/Argos/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Code style: ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
@@ -53,7 +53,7 @@ graph LR
 1. Clona este repositorio:
 
    ```bash
-   git clone https://github.com/ddzendreros/Argos.git
+   git clone https://github.com/DDamianZR/Argos.git
    cd Argos
    ```
 
@@ -205,7 +205,7 @@ Argos is an AI-powered academic research agent that runs 100% locally. It uses a
 ## ⚙️ Quick Start
 
 ```bash
-git clone https://github.com/ddzendreros/Argos.git
+git clone https://github.com/DDamianZR/Argos.git
 cd Argos
 python -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
